@@ -1,0 +1,280 @@
+================================================================================
+LiteX M2SDR - QUICK DEPENDENCY REFERENCE
+================================================================================
+
+PROJECT OVERVIEW
+================================================================================
+- HDL Framework: LiteX (Python-based)
+- FPGA Device: Xilinx Artix-7 XC7A200T
+- RFIC: ADI AD9361
+- Communication: PCIe Gen2 (default) or Ethernet
+- SDR Interface: SoapySDR
+- Platform: Linux x86/ARM
+
+KEY FRAMEWORKS (HDL Stack)
+================================================================================
+Primary:
+  - litex (main HDL/SoC framework)
+  - migen (underlying Python HDL generation)
+  
+Communication:
+  - litepcie (PCIe PHY, DMA, Wishbone frontend)
+  - liteeth (Ethernet 1000BaseX/2500BaseX)
+  - litesata (SATA PHY - optional)
+  
+Debug:
+  - litescope (logic analyzer)
+
+Python Requirement: 3.7+
+
+TOOLCHAIN REQUIREMENTS
+================================================================================
+Required:
+  - Vivado (Xilinx, free WebPACK for Artix-7)
+  - GCC / Make / CMake
+  - Linux Kernel Headers
+  
+Optional:
+  - JTAG programmer
+  - OpenOCD
+  - Git
+
+C/C++ LIBRARIES
+================================================================================
+Internal (built from source):
+  - liblitepcie  (PCIe DMA operations)
+  - libm2sdr     (RF control, SI5351, AD9361 SPI, flash)
+  - libad9361    (RFIC driver - 230KB, includes AGC, PRBS, filters)
+  - libliteeth   (Etherbone, UDP communication - optional)
+  
+System Libraries:
+  - libc, libm (standard C runtime)
+  - libsoapysdr (v0.2.1+, SDR abstraction)
+  - libsndfile (WAV file I/O)
+  - libsamplerate (resampling)
+
+BUILD SYSTEMS
+================================================================================
+Python:     setup.py (install_requires="litex")
+FPGA:       litex_m2sdr.py → Vivado
+Kernel:     software/kernel/Makefile
+User Utils: software/user/Makefile
+SoapySDR:   software/soapysdr/CMakeLists.txt
+
+COMPILATION FLAGS (from Makefile)
+================================================================================
+CFLAGS = -O2 -Wall -g -I../kernel -Ilibliteeth -Iliblitepcie -Ilibm2sdr -Iad9361
+INTERFACE = USE_LITEPCIE (default) or USE_LITEETH
+
+RUNTIME DEPENDENCIES
+================================================================================
+OS:           Linux (x86_64, ARM64)
+Kernel:       5.15+ (tested), 5.x minimum
+IOMMU:        Required (Intel VT-d, AMD IOMMU, or ARM SMMU)
+DMA:          PCIe DMA-capable hardware
+Device File:  /dev/m2sdr* (via udev rules)
+Kernel Module: m2sdr.ko (DKMS-managed)
+
+OPTIONAL DEPENDENCIES
+================================================================================
+SDR Software:
+  - SoapySDR (0.2.1+) for generic SDR applications
+  - GNU Radio (gnuradio, gnuradio-dev)
+  - GQRX (gqrx-sdr)
+  
+Development:
+  - Git
+  - Python3-numpy
+  - dearpygui (for GUI tests)
+  
+Debugging:
+  - OpenOCD
+  - lspci
+  - LiteScope
+
+BUILD TARGETS (PCIe Interface)
+================================================================================
+Binaries:
+  m2sdr_util      - System info
+  m2sdr_rf        - RF configuration
+  m2sdr_gen       - Tone generator
+  m2sdr_play      - IQ playback
+  m2sdr_record    - IQ recording
+  m2sdr_gpio      - GPIO control
+  m2sdr_fm_tx     - FM transmitter
+  m2sdr_fm_rx     - FM receiver
+  SoapyLiteXM2SDR.so - SoapySDR driver
+
+BUILD TARGETS (Ethernet Interface)
+================================================================================
+Binaries:
+  m2sdr_util      - System info
+  m2sdr_rf        - RF configuration
+  m2sdr_play      - Etherbone playback
+  m2sdr_record    - Etherbone recording
+  m2sdr_gpio      - GPIO control
+  SoapyLiteXM2SDR.so - SoapySDR driver
+
+CONDITIONAL FEATURES (Build Flags)
+================================================================================
+--with-pcie              Enable PCIe communication (default)
+--with-pcie-ptm          Enable PCIe Precision Time Measurement
+--with-eth               Enable Ethernet (requires Acorn Baseboard)
+--with-sata              Enable SATA storage (optional)
+--with-gpio              Enable GPIO support
+--with-white-rabbit      Enable White Rabbit timing synchronization
+--with-jtagbone          Enable JTAG debugging
+--variant {m2|baseboard} Hardware variant (M.2 or Acorn)
+
+PLATFORM VARIANTS
+================================================================================
+1. M.2 Direct        - Plugs directly into PCIe M.2 slot
+2. Acorn Baseboard   - Requires LiteX Acorn Mini Baseboard
+3. Ethernet (WIP)    - Ethernet-only variant (RX only)
+
+INSTALLATION COMMANDS (Ubuntu/Debian)
+================================================================================
+SDR Enthusiasts (Pre-built):
+  sudo apt install build-essential cmake libsoapysdr-dev libsndfile1-dev libsamplerate0-dev
+  sudo apt install git cmake gnuradio gnuradio-dev soapysdr-tools libsoapysdr0.8 libsoapysdr-dev
+  
+ARM Users (OrangePI, RPi, Jetson):
+  sudo apt install cmake soapysdr-tools libsoapysdr0.8 libsoapysdr-dev python3-numpy
+
+FPGA Developers:
+  1. Install LiteX (https://github.com/enjoy-digital/litex/wiki/Installation)
+  2. Install Vivado (free WebPACK from Xilinx)
+  3. Install above + build tools
+
+KERNEL CONFIGURATION (Critical)
+================================================================================
+x86/Intel:
+  - intel_iommu=on
+  - iommu=pt (or intel_iommu=off if issues)
+  
+x86/AMD:
+  - amd_iommu=on
+  
+ARM (Jetson/OrangePI):
+  - SMMU configuration via device tree
+  - iommu.passthrough=1
+  
+Optimization:
+  - pci=noaer
+  - pcie_aspm=off
+
+FILE STRUCTURE (Dependencies)
+================================================================================
+setup.py                           - Python package metadata
+litex_m2sdr.py                     - FPGA SoC HDL definition
+litex_m2sdr_platform.py            - Hardware platform definition
+litex_m2sdr/software/
+  ├─ build.py                      - Build orchestration
+  ├─ kernel/Makefile               - Kernel module
+  ├─ user/Makefile                 - C utilities and libraries
+  │  ├─ ad9361/                    - AD9361 driver (230KB)
+  │  ├─ liblitepcie/               - PCIe library
+  │  ├─ libm2sdr/                  - M2SDR library
+  │  └─ libliteeth/                - Ethernet library
+  └─ soapysdr/CMakeLists.txt       - SoapySDR driver build
+
+DEPENDENCY COUNTS
+================================================================================
+LiteX Sub-packages:         5 (litepcie, liteeth, litesata, litescope, migen)
+Internal C Libraries:       3 (liblitepcie, libliteeth, libm2sdr)
+AD9361 Driver Files:        9 (4C source + 5 header files)
+Build Systems:              4 (setup.py, Makefile x2, CMakeLists.txt)
+Communication Interfaces:   2 primary (PCIe, Ethernet)
+Platform Variants:          3 (M.2, Acorn, Ethernet)
+Host Platforms Tested:      4+ (x86, RPi5, OrangePI5, Jetson)
+
+VERSION CONSTRAINTS
+================================================================================
+Python:     3.7+ (3.10+ recommended)
+Kernel:     5.15+ (tested), 5.x minimum
+Vivado:     2022.1+ (tested), 2020.x minimum
+GCC:        11+ (recommended), 5.x minimum
+CMake:      3.24+ (recommended), 3.16 minimum
+SoapySDR:   0.2.1+ (exact version)
+LiteX:      Current (no version pinning)
+Migen:      Current (no version pinning)
+
+SPECIAL CONSIDERATIONS
+================================================================================
+Vivado License:
+  - Free WebPACK available for Artix-7
+  - Registration required (no cost)
+  
+Kernel Compatibility:
+  - DKMS auto-rebuilds on kernel updates
+  - Tested with recent stable kernels
+  
+IOMMU/DMA:
+  - CRITICAL for stability
+  - Proper passthrough mode selection essential
+  - Verify with: dmesg | grep -i iommu
+  
+Cross-Compilation:
+  - Set CROSS_COMPILE=aarch64-linux-gnu-
+  - Set ARCH=arm64
+  - Tested on Raspberry Pi, OrangePI, Jetson
+  
+Hardware Requirements:
+  - M.2 PCIe slot (Gen2+)
+  - 8GB RAM (for Vivado)
+  - 50GB disk (for Vivado + project)
+  - Linux kernel 5.15+
+
+QUICK START CHECKLIST
+================================================================================
+SDR User (Pre-built):
+  [ ] Linux system with PCIe M.2 slot
+  [ ] Install: build-essential cmake libsoapysdr-dev libsndfile1-dev libsamplerate0-dev
+  [ ] Clone and build: ./software/build.py
+  [ ] Load kernel driver: sudo make -C software/kernel install
+  
+Developer:
+  [ ] All above items
+  [ ] Install LiteX (git clone, export PYTHONPATH)
+  [ ] Install Vivado (download from Xilinx)
+  [ ] Test FPGA build: ./litex_m2sdr.py --with-pcie --build
+  
+Maintainer:
+  [ ] All developer items
+  [ ] JTAG programmer for hardware debugging
+  [ ] OpenOCD for debugging
+  [ ] Git access to all LiteX repos
+
+DOCUMENTATION REFERENCES
+================================================================================
+Main README:             /home/user/litex_m2sdr/README.md
+Clock Analysis:          /home/user/litex_m2sdr/README_CLOCK_ANALYSIS.md
+SoapySDR Analysis:       /home/user/litex_m2sdr/README_SOAPYSDR_ANALYSIS.md
+Platform-Specific:
+  - Raspberry Pi 5:      doc/hosts/raspberry-pi-5.md
+  - OrangePI 5 Max:      doc/hosts/orangepi-5-max.md
+LiteX Wiki:              https://github.com/enjoy-digital/litex/wiki
+LitePCIe:                https://github.com/enjoy-digital/litepcie
+Vivado:                  https://www.xilinx.com/products/design-tools/vivado.html
+SoapySDR:                https://github.com/pothosware/SoapySDR
+
+TROUBLESHOOTING
+================================================================================
+Vivado Not Found:
+  → Install Vivado WebPACK, add to PATH
+
+Kernel Module Build Fails:
+  → Install linux-headers-$(uname -r)
+  → Ensure kernel version matches headers
+
+IOMMU Errors:
+  → Add 'iommu=pt' to GRUB_CMDLINE_LINUX
+  → Reboot and verify with dmesg
+
+SoapySDR Not Found:
+  → Install libsoapysdr-dev
+  → Rebuild CMake: rm -rf build && mkdir build
+
+================================================================================
+For complete details, see: COMPREHENSIVE_DEPENDENCY_ANALYSIS.md
+================================================================================

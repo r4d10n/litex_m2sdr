@@ -1,0 +1,367 @@
+================================================================================
+                      M2SDR LIBRARY COMPREHENSIVE SUMMARY
+================================================================================
+
+PROJECT: LiteX-M2SDR (Medium-size 2 Software-Defined Radio)
+LOCATION: /home/user/litex_m2sdr/litex_m2sdr/software/user/libm2sdr/
+VERSION: 2024-2025
+LICENSE: BSD-2-Clause
+COPYRIGHT: Enjoy-Digital
+
+================================================================================
+FILE STATISTICS
+================================================================================
+
+Total Library Code: 1,940 lines of C code
+
+File Breakdown:
+┌────────────────────────────┬───────┬────────────────────────────────────┐
+│ File                       │ Lines │ Purpose                            │
+├────────────────────────────┼───────┼────────────────────────────────────┤
+│ m2sdr_config.h             │ 1037  │ Configuration & filter parameters  │
+│ m2sdr_flash.c              │  348  │ SPI Flash memory management        │
+│ m2sdr_si5351_i2c.c         │  248  │ SI5351 clock control via I2C       │
+│ m2sdr_ad9361_spi.c         │  118  │ AD9361 RF control via SPI          │
+│ libm2sdr.h                 │   64  │ Main library interface & HAL       │
+│ m2sdr_ad9361_spi.h         │   35  │ AD9361 SPI function declarations   │
+│ m2sdr_flash.h              │   56  │ Flash function declarations        │
+│ m2sdr_si5351_i2c.h         │   34  │ SI5351 I2C function declarations   │
+└────────────────────────────┴───────┴────────────────────────────────────┘
+
+================================================================================
+ARCHITECTURE OVERVIEW
+================================================================================
+
+HARDWARE CONNECTIVITY STACK:
+
+    ┌─────────────────────────────────────────────────────────────┐
+    │  Embedded Linux / PC Host Application                       │
+    └──────────────────────┬──────────────────────────────────────┘
+                           │
+    ┌──────────────────────────────────────────────────────────────┐
+    │  M2SDR Library (libm2sdr)                                    │
+    │  ┌─────────────────────────────────────────────────────────┐ │
+    │  │ Hardware Abstraction Layer (HAL)                         │ │
+    │  │ - Dual Transport: PCIe or Ethernet                       │ │
+    │  │ - Register Read/Write Interface (m2sdr_readl/writel)     │ │
+    │  └─────────────────────────────────────────────────────────┘ │
+    │                           │                                   │
+    │  ┌────────┬──────────┬────┴────┬──────────┐                 │
+    │  │        │          │         │          │                 │
+    │  ▼        ▼          ▼         ▼          ▼                 │
+    │ SI5351  AD9361   Flash     ICAP      GPIO               │
+    │  I2C     SPI      SPI     Control   Control             │
+    └──────────────────────────────────────────────────────────┘
+           │        │       │
+    ┌──────────────┼───────┴─────────┐
+    │              │                 │
+    ▼              ▼                 ▼
+ 25MHz XO      RF Frontend      FPGA Config
+ or 10MHz    (TX/RX Chain)      Memory
+ ClkIn       & Signals
+
+TRANSPORT LAYER OPTIONS:
+
+    Option 1: PCIe Transport          Option 2: Ethernet Transport
+    ┌──────────────────────┐          ┌──────────────────────┐
+    │ litepcie_readl()     │          │ etherbone_read32()   │
+    │ litepcie_writel()    │          │ etherbone_write32()  │
+    │                      │          │                      │
+    │ Direct PCIe Bus      │          │ Network Protocol     │
+    │ Low Latency (~us)    │          │ Higher Latency (~ms) │
+    │ High Bandwidth       │          │ Remote Access        │
+    └──────────────────────┘          └──────────────────────┘
+
+================================================================================
+CLOCK GENERATOR CONTROL (SI5351)
+================================================================================
+
+INTERFACE: I2C @ 0x60
+PROTOCOL: Standard I2C with LiteX LiteI2C master
+
+OUTPUT CONFIGURATIONS (4 presets):
+
+1. XO 25MHz → 38.4MHz Output
+   ├─ PLLB VCO: 844.8MHz
+   ├─ CLK0: 38.4MHz (MS0, /22)
+   ├─ CLK1: 100MHz (MS1, /8.448)
+   └─ CLK4: 38.4MHz (MS4, /22)
+
+2. 10MHz Input → 38.4MHz Output
+   ├─ PLLB VCO: 844.8MHz
+   ├─ Input divider: /1
+   ├─ CLK0: 38.4MHz
+   ├─ CLK1: 100MHz
+   └─ CLK4: 38.4MHz
+
+3. XO 25MHz → 40MHz Output (Integer Mode)
+   ├─ PLLB VCO: 800MHz
+   ├─ CLK0: 40MHz (MS0, /20)
+   ├─ CLK1: 100MHz (MS1, /8)
+   └─ CLK4: 40MHz (MS4, /20)
+
+4. 10MHz Input → 40MHz Output (Integer Mode)
+   ├─ PLLB VCO: 800MHz
+   ├─ Input divider: /1
+   ├─ CLK0: 40MHz
+   ├─ CLK1: 100MHz
+   └─ CLK4: 40MHz
+
+CONFIGURATION SEQUENCE:
+1. Reset I2C master
+2. Wait for SI5351 initialization
+3. Disable outputs / Power down drivers
+4. Load register map (143 registers configured)
+5. Apply PLL soft reset
+6. Wait for PLL lock
+7. Enable outputs
+
+TIMEOUT: 100ms per step, max 500ms for PLL lock
+
+================================================================================
+RF TRANSCEIVER CONTROL (AD9361)
+================================================================================
+
+INTERFACE: SPI 24-bit transactions
+PROTOCOL: MSB = R/W bit, [14:0] = Register address, Data byte
+
+MODES:
+- Dual RX/TX (2rx2tx) mode
+- Simultaneous transmit and receive on 2 channels
+- Full-duplex operation
+
+RF SPECIFICATIONS:
+├─ TX Frequency:    47MHz - 6GHz
+├─ RX Frequency:    70MHz - 6GHz
+├─ TX Gain:         -89dB to 0dB
+├─ RX Gain:         0dB to 76dB
+├─ Sample Rate:     30.72MHz (default)
+├─ Bandwidth:       18MHz (configurable)
+└─ Reference Clk:   38.4MHz
+
+GAIN CONTROL:
+├─ RX: Automatic Gain Control (AGC)
+│  ├─ Fast AGC (FAGC) for peak detection
+│  ├─ Slow AGC for averaged power
+│  └─ Thresholds configurable
+├─ TX: Manual attenuation control
+│  ├─ 10dB initial attenuation
+│  └─ Digital gain (0-15dB)
+└─ AGC Parameters:
+   ├─ Attack delay, settling time
+   ├─ Threshold levels (inner/outer)
+   ├─ Gain step sizes
+   └─ Update interval: 1000µs
+
+CLOCK TIMING DELAYS:
+- RX Clock Delay:    2 stages
+- RX Data Delay:     3 stages
+- TX Clock Delay:    0 stages
+- TX Data Delay:     5 stages
+
+RX PATH CLOCK DISTRIBUTION:
+Stage 1: 983.04 MHz (ADC clock)
+Stage 2:  245.76 MHz
+Stage 3:  122.88 MHz
+Stage 4:   61.44 MHz
+Stage 5:   30.72 MHz (output)
+
+TX PATH CLOCK DISTRIBUTION:
+Stage 1: 983.04 MHz (DAC clock)
+Stage 2:  122.88 MHz (different from RX)
+Stage 3:  122.88 MHz
+Stage 4:   61.44 MHz
+Stage 5:   30.72 MHz (output)
+
+DIGITAL INTERFACE CONFIGURATION:
+- LVDS mode: Enabled
+- 2T2R timing: Enabled
+- Frame pulse: Enabled
+- I/Q swap: Enabled
+- Data rate: Dual rate (DDR)
+
+FIR FILTERS (Rx):
+├─ Decimate-by-1 (64-tap):  30.72MHz sample rate, -6dB gain
+├─ Decimate-by-2 (128-tap): 15.36MHz sample rate, -6dB gain
+└─ Decimate-by-4 (128-tap): 520kHz+ sample rates, -6dB gain
+
+FIR FILTERS (Tx):
+├─ Interpolate-by-1 (64-tap):   Passthrough (single coeff: 32767)
+├─ Interpolate-by-2 (128-tap):  15.36MHz input rate, 0dB gain
+└─ Interpolate-by-4 (128-tap):  520kHz+ input rates, 0dB gain
+
+================================================================================
+FLASH MEMORY MANAGEMENT
+================================================================================
+
+INTERFACE: SPI Flash Controller (SPI Master)
+PROTOCOL: Standard SPI flash commands (JEDEC compatible)
+
+GEOMETRY:
+- Sector Size:     64KB (0x10000)
+- Page Size:       256 bytes (programmable)
+- Operations:      Erase, Write, Read, Verify
+
+OPERATIONS:
+
+Write Sequence:
+  1. ERASE phase:   Clear all affected sectors (64KB granularity)
+     ├─ Loop each sector
+     ├─ Write-enable command
+     ├─ Sector erase command + address
+     └─ Poll status register (WIP bit)
+
+  2. PROGRAM phase: Write 256-byte pages with retry logic
+     ├─ Write-enable command
+     ├─ Page program command + address + data
+     ├─ Poll status register (WIP bit)
+     ├─ Verify page by reading back
+     ├─ Retry on mismatch (max 16 retries)
+     └─ Move to next page on success
+
+  3. VERIFY phase:  Compare written data with original
+     ├─ Read pages back from flash
+     ├─ Compare with source buffer
+     └─ Report errors if mismatch
+
+Transport Timing:
+- PCIe:     Polling with 100ms timeout
+- Ethernet: Fixed 25µs wait per SPI transaction
+
+Progress Feedback:
+- Callback function: progress_cb(opaque, "format", ...)
+- Called during erase and write phases
+- Allows progress display or logging
+
+================================================================================
+HARDWARE ABSTRACTION LAYER (HAL)
+================================================================================
+
+UNIFIED REGISTER INTERFACE:
+
+    // 32-bit register read
+    uint32_t val = m2sdr_readl(conn, address);
+
+    // 32-bit register write
+    m2sdr_writel(conn, address, value);
+
+CONNECTION TYPES:
+
+PCIe Mode:
+- conn = integer file descriptor
+- Type: int
+- Backend: liblitepcie
+- Compile flag: -DUSE_LITEPCIE
+
+Ethernet Mode:
+- conn = Etherbone connection object pointer
+- Type: struct eb_connection*
+- Backend: libetherbone
+- Compile flag: -DUSE_LITEETH
+
+CSR ADDRESS MAPPING:
+
+All modules use LiteX CSR naming:
+- CSR_<MODULE>_BASE
+- CSR_<MODULE>_<REGISTER>_ADDR
+- CSR_<MODULE>_<FIELD>_OFFSET
+- CSR_<MODULE>_<FIELD>_SIZE
+
+ICAP (FPGA Reconfiguration):
+- Register: 0b00100 (command)
+- Instruction: 0b01111 (partial reconfig)
+- Status: 0b10110 (boot status)
+- ID Register: 0b01100 (FPGA ID code)
+
+================================================================================
+ERROR HANDLING & TIMEOUTS
+================================================================================
+
+I2C Operations:
+- Timeout per operation:  100ms
+- Max retries:            1 (automatic reset between attempts)
+- Error signals:          NACK, timeout
+- Recovery:               Reset I2C master + retry
+
+SPI Operations:
+- Timeout per transaction: 100ms (PCIe) / Fixed 25µs (Ethernet)
+- Status polling:         SPI_STATUS_DONE flag
+- Error signals:          None explicit (relies on data verification)
+- Recovery:               Retry transaction
+
+Flash Write:
+- Retries per page:       Up to 16
+- Status monitoring:      WIP (Write-In-Progress) bit
+- Verification:          Read-back compare
+- Error reporting:       Print to stdout
+
+================================================================================
+USAGE EXAMPLE FLOW
+================================================================================
+
+Typical M2SDR Initialization Sequence:
+
+1. Open Connection
+   - PCIe: m2sdr_conn = litepcie_open("/dev/litepcie0")
+   - Ethernet: m2sdr_conn = eb_connect("192.168.1.100", ...) 
+
+2. Initialize SI5351 Clock Generator
+   - Select configuration (XO/ClkIn, 38.4MHz/40MHz)
+   - Call: m2sdr_si5351_i2c_config(conn, 0x60, si5351_config, len)
+   - Result: Clock outputs ready (38.4MHz, 100MHz)
+
+3. Initialize AD9361 RF Transceiver
+   - Reset device: m2sdr_ad9361_spi_init(conn, 1)
+   - Configure via register writes: m2sdr_ad9361_spi_write(conn, reg, val)
+   - Set sample rate, frequency, gain, filters
+
+4. Firmware Management (Optional)
+   - Read: m2sdr_flash_read(conn, addr)
+   - Erase: (automatic in write operation)
+   - Write: m2sdr_flash_write(conn, buf, addr, size, progress_cb, ctx)
+   - Verify: Automatic read-back compare
+
+5. Start RF Operations
+   - AD9361 in TX/RX mode
+   - Stream IQ samples via data interface
+
+6. Close Connection
+   - PCIe: litepcie_close(m2sdr_conn)
+   - Ethernet: eb_disconnect(m2sdr_conn)
+
+================================================================================
+KEY DESIGN PRINCIPLES
+================================================================================
+
+1. HARDWARE ABSTRACTION
+   ✓ Single API for multiple transports (PCIe, Ethernet)
+   ✓ Register-based control eliminates driver complexity
+   ✓ Lightweight, portable C code
+
+2. RELIABILITY
+   ✓ Timeout protection on all blocking operations
+   ✓ NACK detection on I2C transactions
+   ✓ Read-back verification on flash writes
+   ✓ Retry logic with bounded attempts
+
+3. MODULARITY
+   ✓ Independent subsystem modules
+   ✓ Clear function interfaces
+   ✓ Configurable debug output
+   ✓ No module interdependencies
+
+4. PERFORMANCE
+   ✓ Direct register access (no abstraction overhead)
+   ✓ Minimal copying (pointer-based I/O)
+   ✓ Efficient SPI streaming (multi-byte reads)
+   ✓ Flash DMA-capable (64-bit transactions)
+
+5. FLEXIBILITY
+   ✓ Multiple SI5351 configurations
+   ✓ Multiple AD9361 filter options
+   ✓ Configurable gain control
+   ✓ Progress callbacks for long operations
+
+================================================================================
+END OF SUMMARY
+================================================================================

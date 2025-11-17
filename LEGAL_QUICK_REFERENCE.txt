@@ -1,0 +1,235 @@
+================================================================================
+LiteX M2SDR - LEGAL & LICENSING QUICK REFERENCE
+================================================================================
+
+COMPLIANCE GRADE: B+ (Good with minor gaps)
+Last Updated: 2025-11-17
+
+================================================================================
+1. PROJECT LICENSE AT A GLANCE
+================================================================================
+
+Primary License:    BSD 2-Clause License
+Copyright:          (c) 2024-2025 Enjoy-Digital
+SPDX ID:            BSD-2-Clause
+File Location:      /home/user/litex_m2sdr/LICENSE
+
+Permits:            Commercial use, modification, distribution
+Requires:           License notice, copyright notice in distributions
+Does NOT Grant:     Patents, trademarks, warranties
+Liability:          AS IS, no liability
+
+================================================================================
+2. THIRD-PARTY LICENSES INVENTORY
+================================================================================
+
+Component               License         Risk    Notes
+----------------        --------------- ------- -------
+AD9361 Driver Code      Analog Devices  HIGH    Patent clause, HW-dependent
+Etherbone Library       Apache 2.0      LOW     Compatible, patent grant
+LiteEth UDP             BSD 2-Clause    LOW     Standard
+LiteSATA (kernel)       GPL 2.0         LOW     Kernel-specific only
+LiteX Framework         BSD 2-Clause    LOW     External dependency
+LitePCIe                BSD 2-Clause    LOW     External dependency
+SoapySDR (external)     Boost 1.0       LOW     Optional dependency
+
+License Compatibility: COMPATIBLE - No license conflicts
+
+================================================================================
+3. CRITICAL RESTRICTIONS
+================================================================================
+
+AD9361 PATENT CLAUSE (HIGHEST RISK):
+- Patent holders may require separate licenses
+- Software must run on AD9361 hardware
+- No cross-license granted from this project
+- User responsibility to verify patent compliance
+
+EXPORT CONTROL (HIGH RISK):
+- RF/SDR software subject to EAR (Export Administration Regulations)
+- ITAR may apply to FPGA firmware
+- No guidance provided in repository
+- Users must verify compliance before distribution
+
+================================================================================
+4. COMMERCIAL USE
+================================================================================
+
+Allowed:
+  YES - Closed-source commercial products (BSD-2-Clause portions)
+  YES - Commercial hardware incorporating project
+  YES - Proprietary derivatives
+
+Restricted:
+  Must keep license/copyright notices
+  Must verify AD9361 patent compliance
+  Must comply with export controls
+  Must not use third-party trademarks without permission
+
+================================================================================
+5. CONTRIBUTION GUIDELINES
+================================================================================
+
+Current Status:     No formal CONTRIBUTING.md file
+Process:            GitHub issues and pull requests via
+                    https://github.com/enjoy-digital/litex_m2sdr
+
+Requirements:
+  - Maintain BSD 2-Clause compatibility
+  - Include copyright/SPDX headers
+  - Document modifications
+
+Missing:
+  - No CLA/DCO requirement documented
+  - No formal contribution policy
+  - No release/versioning guidelines
+
+Recommendation: Formal CONTRIBUTING.md needed
+
+================================================================================
+6. FOR USERS - COMPLIANCE CHECKLIST
+================================================================================
+
+Before using this project:
+  [ ] Read LICENSE file
+  [ ] Understand AD9361 patent restrictions
+  [ ] Verify export control compliance
+  [ ] Check third-party license compatibility
+  [ ] Review AD9361 hardware requirement
+
+Before distributing (source):
+  [ ] Include LICENSE file
+  [ ] Include all copyright notices
+  [ ] Document any modifications
+  [ ] Preserve SPDX headers
+  [ ] Keep AD9361 license notices
+
+Before distributing (binary):
+  [ ] Include LICENSE text
+  [ ] Include copyright notices
+  [ ] Include AD9361 license terms
+  [ ] Verify export compliance
+  [ ] Acknowledge third-party licenses
+
+================================================================================
+7. FOR CONTRIBUTORS - LICENSE REQUIREMENTS
+================================================================================
+
+All contributions must:
+  - Use BSD 2-Clause License (or compatible)
+  - Include SPDX header: // SPDX-License-Identifier: BSD-2-Clause
+  - Maintain copyright attribution
+  - Be compatible with Apache-2.0 (for new code)
+  - Not introduce GPL-2.0 outside kernel/
+
+Expected future requirements:
+  - Developer Certificate of Origin (DCO)
+  - Formal contribution agreement
+  - Code review process
+
+================================================================================
+8. RISK ASSESSMENT
+================================================================================
+
+HIGH RISK:
+  1. AD9361 Patent Clause
+     - May require separate patent licenses from Analog Devices
+     - Vague patent language creates uncertainty
+     - Potential commercial use blocker
+
+  2. Export Control
+     - RF/SDR technology regulated
+     - No guidance provided
+     - User responsibility for compliance
+
+MEDIUM RISK:
+  1. No Formal Contribution Policy
+     - Could lead to IP disputes
+     - Copyright assignments undefined
+     - CLA/DCO not documented
+
+  2. Trademark Usage
+     - Relies on fair use
+     - Third-party marks used (Xilinx, AD9361)
+
+LOW RISK:
+  1. License Compliance
+     - Proper SPDX headers
+     - Good copyright attribution
+     - Well-understood permissive licenses
+
+================================================================================
+9. KEY FILES
+================================================================================
+
+/home/user/litex_m2sdr/LICENSE
+  - Main BSD 2-Clause license text
+
+/home/user/litex_m2sdr/litex_m2sdr/software/user/ad9361/ad9361.h
+  - AD9361 license with patent clause
+
+/home/user/litex_m2sdr/litex_m2sdr/software/user/libliteeth/etherbone.c
+  - Apache 2.0 license (Etherbone)
+
+/home/user/litex_m2sdr/litex_m2sdr/software/kernel/litesata.c
+  - GPL-2.0 (kernel module only)
+
+/home/user/litex_m2sdr/litex_m2sdr.py
+  - Main project file with BSD header
+
+================================================================================
+10. RECOMMENDED ACTIONS
+================================================================================
+
+IMMEDIATE (Do now):
+  1. Create CONTRIBUTING.md with guidelines
+  2. Add THIRD_PARTY_LICENSES.md consolidating all licenses
+  3. Add EXPORT_CONTROL.txt with compliance notice
+  4. Complete SPDX headers in remaining source files
+
+MEDIUM-TERM (1-3 months):
+  1. Implement DCO or CLA for contributions
+  2. Patent audit for RF/DSP algorithms
+  3. Create IP/License FAQ documentation
+  4. Document trademark usage policy
+
+LONG-TERM (3+ months):
+  1. Dual-licensing strategy if needed
+  2. Formal security/vulnerability policy
+  3. Legal review by IP counsel
+
+================================================================================
+11. EXTERNAL REFERENCES
+================================================================================
+
+SPDX License List:       https://spdx.org/licenses/
+BSD 2-Clause:          https://opensource.org/licenses/BSD-2-Clause
+Apache 2.0:            https://opensource.org/licenses/Apache-2.0
+GPL 2.0:               https://opensource.org/licenses/GPL-2.0
+
+Export Controls:
+  - EAR (BIS):         https://www.bis.doc.gov/
+  - ITAR:              https://www.pmddtc.state.gov/
+
+Project Repository:    https://github.com/enjoy-digital/litex_m2sdr
+Contact:               florent@enjoy-digital.fr
+
+================================================================================
+12. DOCUMENT VERSIONS
+================================================================================
+
+Version 1.0 - 2025-11-17 - Initial comprehensive analysis
+ - Created LICENSING_AND_LEGAL_ANALYSIS.md
+ - Created LEGAL_QUICK_REFERENCE.txt
+ - Identified 7 component licenses
+ - Assessed compliance grade B+
+ - Listed 3 high-risk areas
+ - Documented 10+ recommended actions
+
+================================================================================
+
+For detailed analysis, see: LICENSING_AND_LEGAL_ANALYSIS.md
+For project updates, see: CHANGELOG.md
+For license text, see: LICENSE
+
+================================================================================

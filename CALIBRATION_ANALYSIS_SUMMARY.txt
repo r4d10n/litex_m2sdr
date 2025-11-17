@@ -1,0 +1,341 @@
+================================================================================
+AD9361 RF CALIBRATION AND TUNING PROCEDURES ANALYSIS
+LiteX-M2SDR Implementation
+Analysis Date: November 17, 2025
+================================================================================
+
+DOCUMENT OVERVIEW
+=================
+
+This analysis covers the comprehensive calibration system of the AD9361 RF 
+transceiver as implemented in the LiteX-M2SDR platform. The analysis covers:
+
+1. AD9361 RF calibration algorithms
+2. DC offset correction mechanisms
+3. IQ imbalance compensation techniques
+4. Frequency accuracy and TCXO tuning
+5. Gain calibration procedures
+6. Filter tuning algorithms
+7. Factory vs runtime calibration distinction
+
+================================================================================
+KEY FINDINGS
+================================================================================
+
+1. CALIBRATION ARCHITECTURE
+   - Hierarchical state machine approach
+   - 10 distinct calibration types (BBDC, RFDC, RX_BB_TUNE, TX_BB_TUNE, RX_TIA, 
+     TX_SECONDARY, TX_QUAD, RX_QUAD_TRACK, DCXO, RSSI_GAIN)
+   - Controlled via REG_CALIBRATION_CTRL (0x016)
+   - Calibration sequencing ensures clean state transitions
+
+2. DC OFFSET CORRECTION
+   - BBDC (Baseband): Removes post-mixing DC offset
+     * Configuration: count=0x3F (63), shift=0xF, attenuation=1
+     * No frequency dependence
+     * Timeout: ~2.4 seconds
+   
+   - RFDC (RF): Removes pre-ADC DC offset
+     * Frequency-dependent (≤4 GHz vs >4 GHz bands)
+     * Different DAC FS settings per band
+     * Longer timeout: ~24 seconds (DAC settling)
+     * Phase inversion control for RX channels
+
+3. IQ IMBALANCE COMPENSATION
+   - RX Tracking (Continuous):
+     * Phase correction (ENABLE_PHASE_CORR)
+     * Amplitude correction (ENABLE_GAIN_CORR)
+     * Free-run continuous operation mode
+     * Slow mode option: 4x decimation for slower convergence
+   
+   - TX Quadrature (One-time):
+     * Uses NCO (Numerically Controlled Oscillator)
+     * Corrects phase and gain imbalance simultaneously
+     * Convergence detection via status registers
+     * Recalibrated on bandwidth changes
+
+4. FREQUENCY ACCURACY (DCXO)
+   - Coarse tuning: 6-bit (0-63)
+   - Fine tuning: 13-bit (0-8191)
+   - Temperature compensation registers available
+   - No timeout (immediate effect)
+   - Can track aging and temperature variations
+
+5. GAIN CALIBRATION
+   - RSSI Gain Step (Receiver Signal Strength Indicator)
+   - Frequency-dependent LO index selection (4 bands)
+   - LNA gain error table (4 entries)
+   - Mixer gain error table (15 entries)
+   - Requires single-tone stimulus at measured location
+   - Read/write to internal calibration tables
+
+6. FILTER TUNING
+   - RX Baseband Filter: 200 kHz - 28 MHz range
+   - TX Baseband Filter: 625 kHz - 20 MHz range
+   - RX TIA: Bandwidth-dependent capacitance calibration
+   - TX Secondary Filter: Output stage stability
+   - All use BBPLL frequency as reference
+   - Calculated tuning divided applied to filter stages
+
+7. FACTORY vs RUNTIME CALIBRATION
+   
+   FACTORY (Initialization - 30-40 seconds):
+   - Force ALERT state (no RF activity)
+   - BBDC and RFDC calibration
+   - Filter tuning (RX and TX baseband)
+   - RX TIA capacitance tuning
+   - TX secondary filter tuning
+   - TX quadrature calibration
+   - Enable all tracking loops
+   
+   RUNTIME (Continuous - Adaptive):
+   - DC offset tracking (temperature/aging)
+   - RX IQ tracking (adaptive correction)
+   - Temperature compensation active
+   - No data path impact
+   - Convergence rates controlled by K_EXP values
+   
+   ON-DEMAND (Frequency/BW Change - 5-10 seconds):
+   - Disable tracking loops
+   - Force ALERT state
+   - Recalibrate affected filters
+   - Recalibrate TX quadrature
+   - Restore tracking and previous state
+
+================================================================================
+IMPLEMENTATION STATISTICS
+================================================================================
+
+File Locations:
+- Main Driver: ad9361.c (7500+ lines)
+- API Header: ad9361_api.h (550 lines)
+- Register Map: ad9361.h (2700+ lines)
+- RF Control: m2sdr_rf.c
+
+Key Functions: 10+ calibration functions
+Key Registers: 20+ configuration and control registers
+
+Calibration Timeouts:
+- Standard calibrations: ~2.4 seconds
+- RFDC calibration: ~24 seconds (DAC settling)
+- Continuous tracking: <1 microsecond per update
+
+Temperature Ranges:
+- Operational: Standard commercial grade
+- DCXO compensation available
+- Frequency-dependent parameters for >4 GHz band
+
+================================================================================
+CALIBRATION SEQUENCING FLOW
+================================================================================
+
+INITIALIZATION SEQUENCE:
+1. Force ENSM_STATE_ALERT (disable RF)
+2. ad9361_bb_dc_offset_calib() - BBDC_CAL
+3. ad9361_rf_dc_offset_calib() - RFDC_CAL (freq-dependent)
+4. __ad9361_update_rf_bandwidth()
+   - ad9361_rx_bb_analog_filter_calib() - RX_BB_TUNE_CAL
+   - ad9361_tx_bb_analog_filter_calib() - TX_BB_TUNE_CAL
+   - ad9361_rx_tia_calib() (analog algorithm)
+   - ad9361_tx_bb_second_filter_calib()
+5. ad9361_tx_quad_calib() - TX_QUAD_CAL
+6. ad9361_tracking_control(true, true, true) - Enable tracking
+7. Restore previous ENSM state
+
+RUNTIME UPDATES:
+- Continuous DC offset tracking (per update event)
+- Continuous RX IQ tracking (per decimation period)
+- Temperature compensation (DCXO tempco)
+
+ON-FREQUENCY/BW CHANGE:
+- ad9361_update_rf_bandwidth()
+  - Disable tracking
+  - Force ALERT
+  - Re-tune all filters
+  - Re-calibrate TX quadrature
+  - Re-enable tracking
+  - Restore state
+
+================================================================================
+ERROR HANDLING
+================================================================================
+
+Timeout Detection:
+- Function: ad9361_check_cal_done()
+- Method: Poll register until bit clears
+- Retry: 20,000 iterations @ 120-1200 µs each
+- Total: 2.4-24 seconds depending on calibration type
+
+On Failure:
+- Device remains in ALERT state
+- Tracking loops disabled
+- Error logged via dev_err()
+- Negative error code returned
+- Caller must implement error recovery
+
+================================================================================
+CONFIGURATION PARAMETERS
+================================================================================
+
+From AD9361_InitParam Structure:
+
+DC Offset Control:
+- dc_offset_tracking_update_event_mask
+- dc_offset_attenuation_high_range (>4 GHz)
+- dc_offset_attenuation_low_range (≤4 GHz)
+- dc_offset_count_high_range (>4 GHz)
+- dc_offset_count_low_range (≤4 GHz)
+
+QEC (Quadrature Error Correction) Tracking:
+- qec_tracking_slow_mode_enable (4x decimation if true)
+- K_EXP_PHASE (convergence speed)
+- K_EXP_AMPLITUDE (convergence speed)
+
+Reference Clock:
+- dcxo_coarse_and_fine_tune[2] (initial tuning values)
+- xo_disable_use_ext_refclk_enable
+- trx_synthesizer_target_fref_overwrite_hz
+
+================================================================================
+KEY TECHNICAL DETAILS
+================================================================================
+
+BBDC Calibration:
+- Baseband DC removal via tracking algorithm
+- Fixed parameters: 63 iterations, max resolution, unit attenuation
+- Automatic convergence detection
+- No user intervention required
+
+RFDC Calibration:
+- Frequency-dependent parameters for low/high bands
+- Different DAC FS settings (2=low, 3=high)
+- Phase inversion support for RX channel pairing
+- Uses WAIT_COUNTER for stable settling
+
+RX Filter Tuning:
+- Formula: target = 126906 * (BW / 10kHz)
+- Divider calculation: DIV_ROUND_UP(BBPLL_freq / target)
+- Mixer configuration for optimal performance
+- Tuning circuit enable/disable around calibration
+
+TX Filter Tuning:
+- Formula: target = 145036 * (BW / 10kHz)
+- Similar divider calculation as RX
+- Different bandwidth constraints (625k-20M)
+- Secondary filter for output stage
+
+RX TIA Tuning:
+- Bandwidth thresholds: 3 MHz, 10 MHz
+- Capacitance calculation from BBF parameters
+- Dual-stage configuration (TIA1, TIA2)
+- 8-bit resolution per capacitor
+
+TX Quadrature Calibration:
+- NCO frequency word derived from RX bandwidth
+- Phase offset programmable
+- Decimation factor adjustable
+- Convergence: LO leakage + SSB conversion checks
+
+RSSI Gain Calibration:
+- LO index: 4 bands (1.3GHz, 3.3GHz, 4.1GHz boundaries)
+- Measures at full scale with single tone
+- Internal table programming via word address
+- Results stored in error tables (writable)
+
+DCXO Tuning:
+- Coarse: Larger steps, faster tuning
+- Fine: Finer resolution, PPB-level accuracy
+- Temperature coefficient table available
+- Can compensate aging + temperature drift
+
+================================================================================
+PERFORMANCE CHARACTERISTICS
+================================================================================
+
+Initialization Time: 30-40 seconds
+- BBDC: ~2.4s
+- RFDC: ~24s (longest)
+- RX_BB_TUNE: ~2.4s
+- TX_BB_TUNE: ~2.4s
+- RX_TIA: Immediate (analog algorithm)
+- TX_SECONDARY: ~2.4s
+- TX_QUAD: ~2.4s
+- Tracking enable: Immediate
+Total: ~35-40 seconds
+
+Frequency Change: 5-10 seconds
+- Disable tracking: Immediate
+- Force ALERT: Immediate
+- Re-tune filters: ~7s
+- Re-calibrate TX: ~2.4s
+- Re-enable tracking: Immediate
+
+Continuous Tracking Overhead: <1 microsecond
+- Per adaptation cycle
+- Minimal impact on data path
+- Convergence rate: K_EXP dependent
+
+================================================================================
+CALIBRATION STATE MACHINE
+================================================================================
+
+ENSM (Enable State Machine) States:
+- ENSM_STATE_SLEEP: Lowest power
+- ENSM_STATE_WAIT: Idle with clocks
+- ENSM_STATE_ALERT: Calibration state (no RF)
+- ENSM_STATE_RX: RX active
+- ENSM_STATE_TX: TX active
+- ENSM_STATE_FDD: Full-duplex
+
+Calibration Procedure State Transitions:
+1. Save current state
+2. Force ALERT (disable all RF)
+3. Execute calibration(s)
+4. Restore saved state
+
+This ensures:
+- No RF interference during calibration
+- Clean state transitions
+- Error recovery to known state
+- Data path isolation
+
+================================================================================
+RECOMMENDATIONS FOR IMPLEMENTATION
+================================================================================
+
+1. Always perform full initialization sequence on startup
+2. Enable all tracking loops (DC, IQ) for temperature/aging compensation
+3. Use slow mode (4x decimation) if susceptible to noise
+4. Re-calibrate TX quadrature on any bandwidth change
+5. Allow 30-40 seconds for initial startup
+6. Monitor calibration timeouts in production
+7. Test RFDC calibration in both frequency bands
+8. Verify DCXO tuning for frequency accuracy
+9. Implement error recovery for calibration failures
+10. Consider on-demand RSSI calibration for highest accuracy
+
+================================================================================
+FILES PROVIDED
+================================================================================
+
+1. AD9361_CALIBRATION_PROCEDURES_ANALYSIS.md (817 lines)
+   - Comprehensive technical analysis
+   - All calibration procedures documented
+   - Register maps and configurations
+   - Flowcharts and timings
+
+2. CALIBRATION_QUICK_REFERENCE.md
+   - Quick lookup table
+   - Function locations
+   - Register addresses
+   - Performance notes
+
+3. CALIBRATION_ANALYSIS_SUMMARY.txt (This file)
+   - Executive summary
+   - Key findings
+   - Implementation statistics
+   - Performance characteristics
+
+================================================================================
+END OF ANALYSIS REPORT
+================================================================================

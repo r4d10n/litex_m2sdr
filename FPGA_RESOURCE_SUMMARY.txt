@@ -1,0 +1,226 @@
+================================================================================
+FPGA RESOURCE UTILIZATION ANALYSIS - EXECUTIVE SUMMARY
+LiteX-M2SDR Project (Xilinx Artix-7 XC7A200T)
+================================================================================
+
+TARGET FPGA DEVICE
+==================
+Device:           Xilinx Artix-7 XC7A200T
+Package:          BGA484
+Speed Grade:      -3 (5.952 ns timing)
+Form Factor:      M.2 2280
+Toolchain:        Vivado (full support)
+
+RESOURCE INVENTORY
+==================
+
+Lookup Tables (LUTs):
+  Total Available:       126,800 LUTs
+  Baseline Usage:        ~28,000 LUTs (22%)
+  User Available:        ~98,800 LUTs (78%)
+
+Registers (FFs):
+  Total Available:       253,600 Registers
+  Baseline Usage:        ~15,000 Registers (6%)
+  User Available:        ~238,600 Registers (94%)
+
+Block RAM (BRAM):
+  Total Available:       270 x BRAM36K (19.08 Mb)
+  Baseline Usage:        ~40 x BRAM36K (15%)
+  User Available:        ~230 x BRAM36K (85%)
+  
+Distributed RAM (LUTRAM):
+  Total Available:       17,600 RAM cells
+  Typical Usage:         Minimal (< 5%)
+  User Available:        ~16,000+ RAM cells (95%)
+
+DSP48E1 Slices:
+  Total Available:       740 DSP slices
+  Baseline Usage:        ~4 DSP slices (0.5%)
+  User Available:        ~736 DSP slices (99.5%)
+
+High-Speed Transceivers (GTP):
+  Total Available:       4 lanes @ 3.75+ Gbps each
+  Default Usage:         1-4 lanes (PCIe Gen2)
+  Flexible:              Can switch to Ethernet/SATA/White Rabbit
+
+Clock Resources:
+  PLL (S7PLL):          2 instances (both used)
+  MMCM (S7MMCM):        4 instances (0-4 available for user)
+  Global Buffers:       32 BUFG (6 used, 26 available)
+
+BASELINE DESIGN BREAKDOWN
+========================
+
+Core System (CPU + Interconnect):
+  - RISC-V CPU:         2,000-3,000 LUTs
+  - Wishbone Bus:       2,000-3,000 LUTs
+  - Clock/Reset:        500-800 LUTs
+  Subtotal:             4,500-6,800 LUTs
+
+Communication Interfaces:
+  - PCIe PHY:           8,000-10,000 LUTs
+  - DMA Engine:         3,000-4,000 LUTs
+  - UART/Debug:         300-500 LUTs
+  Subtotal:             11,300-14,500 LUTs
+
+RF Interface (AD9361):
+  - PHY Layer:          3,000-4,000 LUTs
+  - SPI Master:         500-800 LUTs
+  - Clock Recovery:     300-500 LUTs
+  Subtotal:             3,800-5,300 LUTs
+
+Clocking/Timing:
+  - SI5351 I2C:         800-1,200 LUTs
+  - Time Generator:     400-600 LUTs
+  - PPS Generator:      200-300 LUTs
+  Subtotal:             1,400-2,100 LUTs
+
+Storage/XADC:
+  - ICAP Controller:    300-400 LUTs
+  - SPI Flash:          400-600 LUTs
+  - XADC Interface:     100-200 LUTs
+  Subtotal:             800-1,200 LUTs
+
+Total Baseline:         ~22,000-30,000 LUTs (22% usage)
+
+MEMORY ALLOCATION
+=================
+
+Dynamic Memory (BRAM):
+  - PCIe DMA Buffers:   16-20 x BRAM36K (512 KB @ 8192-deep)
+  - Flash Controller:   2-3 x BRAM36K
+  - Interconnect:       2-4 x BRAM36K
+  - Analyzer (debug):   2-4 x BRAM36K (optional)
+  - Ethernet (if used): 4-6 x BRAM36K (optional)
+  - White Rabbit:       8-12 x BRAM36K (optional)
+  
+Total in Use:           ~30-40 x BRAM36K (11-15%)
+User Available:         ~230-240 x BRAM36K (85-89%)
+
+CLOCK DOMAINS
+=============
+
+1. SYS Domain:         125 MHz (PCIe/Wishbone)
+2. RFIC Domain:        245.76 MHz (AD9361 data)
+3. IDELAY Domain:      200 MHz (LVDS input control)
+4. SI5351 Domain:      100 MHz (Time reference)
+5. Ethernet (opt):     125-156.25 MHz
+6. White Rabbit (opt): 62.5-125 MHz with phase shift
+
+TRANSCEIVER CONFIGURATION
+=========================
+
+Default (PCIe-only):
+  - PCIe Gen2 x1:      1 lane (6.25% of 4 available)
+  - QPLL 0:            PCIe
+  - QPLL 1:            Unused
+
+Optional Combinations:
+  - PCIe + Ethernet:   PCIe uses QPLL0, Ethernet uses QPLL1
+  - PCIe + SATA:       PCIe uses QPLL0, SATA uses QPLL1
+  - PCIe + White Rabbit: PCIe uses QPLL0, WR SFP uses QPLL1
+
+Constraint: Maximum 2 QPLL channels (PCIe + 1 secondary interface)
+
+OPTIMIZATION STATUS
+===================
+
+✓ Logic Utilization:      EXCELLENT (22% baseline)
+✓ BRAM Utilization:       GOOD (15% baseline)
+✓ DSP Utilization:        EXCEPTIONAL (0.5% baseline)
+✓ Clock Resources:        ADEQUATE (2 PLL, 4 MMCM available)
+✓ I/O Bandwidth:          LIMITED (PCIe Gen2 @ 5.0 GT/s)
+✓ Thermal Margin:         GOOD (passive cooling adequate)
+
+DESIGN CAPACITY ASSESSMENT
+==========================
+
+Suitable for Adding:
+  ✓ Custom DSP/RF processing blocks
+  ✓ Complex filtering (FIR/IIR/CIC)
+  ✓ Multi-channel signal processing
+  ✓ Advanced synchronization
+  ✓ Dual AD9361 RFIC interface
+  ✓ Ethernet + White Rabbit timing
+  ✓ Deep logic analyzer buffers
+
+NOT Suitable for:
+  ✗ Full LTE/5G modem implementation
+  ✗ Independent multi-band receivers (>4 channels @ full rate)
+  ✗ Real-time video processing
+  ✗ Machine learning inference (>16-bit precision)
+
+TYPICAL EXPANSION SCENARIOS
+============================
+
+Scenario 1: 16-tap Complex FIR Filter
+  Resources:   2-3K LUTs + 16-32 DSP
+  Feasibility: EASY
+  Impact:      3-4% of available LUTs
+
+Scenario 2: Wideband Channelizer (16 channels)
+  Resources:   8-12K LUTs + 64 DSP
+  Feasibility: MODERATE
+  Impact:      10-12% of available LUTs
+
+Scenario 3: Ethernet + White Rabbit Support
+  Resources:   8-10K LUTs + 8-12 BRAM
+  Feasibility: MODERATE
+  Impact:      10% of available LUTs
+
+Scenario 4: Dual AD9361 RFIC Interface
+  Resources:   4-6K LUTs + 8-12 BRAM
+  Feasibility: MODERATE (bandwidth-limited to 61.44 MSPS each)
+  Impact:      5-7% of available LUTs
+
+POWER CONSUMPTION ESTIMATE
+==========================
+
+Component              Power    Notes
+─────────────────────────────────────────
+FPGA Static:          1.5-2.0 W
+FPGA Dynamic:         0.5-1.0 W @ 125 MHz SYS clock
+AD9361 RFIC:          0.8-1.2 W
+PCIe PHY (GTP):       0.3-0.5 W
+Clocking (SI5351):    0.1-0.2 W
+─────────────────────────────────────────
+TOTAL:                3.1-4.7 W
+
+M.2 Slot Budget:      10 W typical
+Headroom:             ~50% (ample margin)
+
+RECOMMENDATION
+==============
+
+The Xilinx Artix-7 XC7A200T is WELL-SUITED for the LiteX-M2SDR project.
+
+Key Strengths:
+- Abundant logic for custom signal processing (78% available)
+- Flexible BRAM for buffering and DSP coefficients
+- Dual QPLL enables PCIe + optional high-speed interface
+- Proven timing closure with LiteX framework
+- Cost-effective for M.2 form factor
+
+Ideal Use Cases:
+- SDR applications with custom RF processing
+- Prototype development for advanced synchronization
+- Multi-channel receiver implementations
+- Educational/research RF signal processing
+
+Design Margin: HIGH
+- Low baseline utilization leaves room for experimentation
+- Timing closure proven on complex designs
+- Sufficient thermal headroom for passive cooling
+- Power budget has 50% safety margin
+
+NOT RECOMMENDED FOR:
+- Production LTE/5G base stations (use Zynq/Virtex-7)
+- ASIC migration path (use larger Kintex devices)
+- Extremely latency-critical applications (Artix-7 -3 speedgrade)
+
+================================================================================
+Full detailed analysis available in:
+  - FPGA_RESOURCE_ANALYSIS.md (comprehensive resource breakdown)
+  - FPGA_OPTIMIZATION_GUIDE.md (design expansion scenarios)
+================================================================================

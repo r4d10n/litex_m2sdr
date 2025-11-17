@@ -1,0 +1,175 @@
+================================================================================
+                   LiteX-M2SDR DOCUMENTATION STRUCTURE SUMMARY
+================================================================================
+
+DOCUMENT INVENTORY:
+────────────────────────────────────────────────────────────────────────────────
+
+PRIMARY DOCUMENTS:
+  File Location                          Lines    Purpose
+  ────────────────────────────────────── ─────── ─────────────────────────────
+  README.md                               341    Main project overview & quick-start
+  README_DOCUMENTATION.md                 310    Documentation index/navigation
+  CHANGELOG.md                            50+    Version history (2024 Q3-2025 Q3)
+  DOCUMENTATION_ANALYSIS.md               551    This comprehensive analysis
+
+HARDWARE-SPECIFIC GUIDES:
+  ────────────────────────────────────── ─────── ─────────────────────────────
+  doc/hosts/raspberry-pi-5.md             151    Raspberry Pi 5 setup tutorial
+  doc/hosts/orangepi-5-max.md             106    OrangePi 5 Max setup tutorial
+
+SOFTWARE/LIBRARY DOCUMENTATION:
+  ────────────────────────────────────── ─────── ─────────────────────────────
+  M2SDR_LIBRARY_ANALYSIS.md               525    Comprehensive library analysis
+  M2SDR_LIBRARY_SUMMARY.txt               367    High-level overview with diagrams
+  M2SDR_QUICK_REFERENCE.md                431    Function reference & examples
+  HEADER_CAPABILITY_ANALYSIS.md           N/A    API capability breakdown
+
+COMPONENT-SPECIFIC TECHNICAL REFERENCES:
+  ────────────────────────────────────── ─────── ─────────────────────────────
+  AD9361_COMPREHENSIVE_ANALYSIS.md        150+   RF transceiver architecture
+  SI5351_ANALYSIS.md                      100+   Clock generator integration
+  SI5351_TECHNICAL_REFERENCE.md           80+    Implementation details
+
+MANUFACTURER DATASHEETS:
+  ────────────────────────────────────── ─────── ─────────────────────────────
+  doc/ad9361/ad9361_datasheet.pdf         (648K) Register specifications
+  doc/ad9361/ad9361_user_guide.pdf        (2.1M) System integration guide
+  doc/ad9361/ad9361_register_map.pdf      (958K) Complete register definitions
+  doc/ad9361/ad9361_bist_faq.pdf          (527K) Built-in self-test procedures
+  doc/ad9361/ad9361_an_1441.pdf           (171K) Application notes
+  
+  doc/si5351/si5351_datasheet.pdf         (1.5M) Electrical specifications
+  doc/si5351/si5351_an_1234.pdf           (1.6M) Application notes
+
+HARDWARE DOCUMENTATION:
+  ────────────────────────────────────── ─────── ─────────────────────────────
+  doc/litex_acorn_baseboard_mini_schematic.pdf (398K)
+
+================================================================================
+
+DOCUMENTATION LEVELS BY USER TYPE:
+────────────────────────────────────────────────────────────────────────────────
+
+SDR ENTHUSIASTS (Getting Started in ~5 minutes):
+  1. Start with: README.md (TL;DR section)
+  2. Follow: "Getting Started" section
+  3. Guides: Platform-specific tutorials (Raspberry Pi 5 / OrangePi 5 Max)
+  4. Reference: SoapySDR/GQRX application documentation
+
+SOFTWARE DEVELOPERS:
+  1. Foundation: README.md + M2SDR_LIBRARY_SUMMARY.txt
+  2. API Reference: M2SDR_QUICK_REFERENCE.md
+  3. Deep Dive: M2SDR_LIBRARY_ANALYSIS.md
+  4. Implementation: Component-specific guides (AD9361/SI5351)
+  5. Tools: libm2sdr API (1,940 lines of documented C code)
+
+FPGA DEVELOPERS:
+  1. Architecture: AD9361_COMPREHENSIVE_ANALYSIS.md
+  2. Clocking: SI5351_ANALYSIS.md + SI5351_TECHNICAL_REFERENCE.md
+  3. Build System: README.md (FPGA Developer section)
+  4. Gateware: LiteX documentation + project source code
+
+================================================================================
+
+COVERAGE MATRIX:
+────────────────────────────────────────────────────────────────────────────────
+
+                                    COVERAGE STATUS
+  Topic                             Coverage  Where to Find
+  ───────────────────────────────── ──────── ──────────────────────────────
+  Project Overview                   Excellent  README.md
+  Quick-Start Guide                  Excellent  README.md (Getting Started)
+  Hardware Setup (RPi 5)             Excellent  doc/hosts/raspberry-pi-5.md
+  Hardware Setup (OrangePi 5 Max)    Excellent  doc/hosts/orangepi-5-max.md
+  Software Installation              Excellent  README.md + platform guides
+  
+  RF IC (AD9361) Specs               Excellent  Datasheets + AD9361_*_ANALYSIS
+  Clock Gen (SI5351) Specs           Excellent  Datasheets + SI5351_*_ANALYSIS
+  FPGA (XC7A200T) Specs              Good       Component datasheets
+  
+  Library API Reference              Excellent  M2SDR_QUICK_REFERENCE.md
+  Library Implementation             Excellent  M2SDR_LIBRARY_ANALYSIS.md
+  Configuration Management           Excellent  M2SDR_*_REFERENCE files
+  
+  Performance Metrics                Fair       DOCUMENTATION_ANALYSIS.md
+  Power Consumption                  Fair       Component datasheets
+  Latency/Jitter Specs               Fair       DOCUMENTATION_ANALYSIS.md
+  
+  Troubleshooting                    Good       README.md (Warnings/Tips)
+  IOMMU Configuration                Excellent  README.md
+  Driver Installation                Excellent  Platform guides
+  
+  Development Roadmap                Good       CHANGELOG.md
+  Work In Progress (WiP)             Good       README.md (marked as WiP)
+  Known Limitations                  Fair       Various documents
+
+================================================================================
+
+KEY STATISTICS:
+────────────────────────────────────────────────────────────────────────────────
+
+Documentation Files:        10 text-based + 8 PDF datasheets
+Total Text Content:         ~3,500+ lines
+Total PDF Documentation:    ~10.5 MB of datasheets
+C Library Size:             1,940 lines
+Public API Functions:       15 core functions
+Supported Platforms:        ARM64 (Raspberry Pi, OrangePi), x86 (Linux)
+Hardware Variants:          2 (SI5351B, SI5351C)
+Configuration Options:      Multiple (clocking, sample rates, filters)
+
+================================================================================
+
+PERFORMANCE SPECIFICATIONS DOCUMENTED:
+────────────────────────────────────────────────────────────────────────────────
+
+Throughput:
+  - Standard Mode:          61.44 MSPS (2T2R)
+  - Oversampling Mode:      122.88 MSPS (requires Gen2 x2/x4 PCIe)
+  - PCIe Bandwidth:         2 Gbps (x1) to 8 Gbps (x4 Gen2)
+  
+Frequency Range:
+  - TX:                     47 MHz - 6 GHz
+  - RX:                     70 MHz - 6 GHz
+  
+Gain Control:
+  - TX Gain:                -89 dB to 0 dB
+  - RX Gain:                0 dB to 76 dB (with AGC)
+  
+Sample Rate:
+  - Minimum:                0.5 Msps (with FIR decimation)
+  - Standard:               30.72 MHz (default)
+  - Maximum:                122.88 MSPS (experimental)
+  
+Timing Features:
+  - PCIe PTM:               Supported (Gen2 x1)
+  - White Rabbit:           Supported (Baseboard variant)
+  - PPS Output:             Available
+  - Hardware Timestamps:    TimeGenerator module
+
+================================================================================
+
+DOCUMENT RECOMMENDATIONS:
+────────────────────────────────────────────────────────────────────────────────
+
+For Rapid Deployment:
+  1. README.md (main overview)
+  2. Platform-specific guide (RPi 5 or OrangePi 5 Max)
+  3. SoapySDR setup (for third-party applications)
+
+For Software Development:
+  1. M2SDR_LIBRARY_SUMMARY.txt (overview)
+  2. M2SDR_QUICK_REFERENCE.md (API details)
+  3. Example code in M2SDR_LIBRARY_ANALYSIS.md
+
+For Hardware Integration:
+  1. AD9361_COMPREHENSIVE_ANALYSIS.md
+  2. SI5351_ANALYSIS.md
+  3. Component datasheets (for detailed specifications)
+
+For Troubleshooting:
+  1. README.md (Tips and Warnings sections)
+  2. CHANGELOG.md (known fixes and workarounds)
+  3. Platform-specific guides (platform-related issues)
+
+================================================================================

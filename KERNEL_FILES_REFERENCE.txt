@@ -1,0 +1,236 @@
+================================================================================
+LITEX M2SDR KERNEL DRIVER - FILE REFERENCE GUIDE
+================================================================================
+
+ANALYZED FILES (in /home/user/litex_m2sdr/litex_m2sdr/software/kernel/):
+
+1. main.c (1800 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/main.c
+   Purpose: Core PCIe driver, DMA management, interrupt handling
+   Key Components:
+   - litepcie_device and litepcie_chan structures
+   - PCI probe/remove functions
+   - DMA initialization and control (reader/writer)
+   - MSI interrupt dispatcher
+   - Character device operations (open, close, read, write, mmap, ioctl, poll)
+   - PTP/PTM clock management
+   - Memory mapping with ARM/x86 architecture support
+
+2. litepcie.h (77 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/litepcie.h
+   Purpose: IOCTL interface and data structures
+   Key Components:
+   - LITEPCIE_IOCTL_REG (register read/write)
+   - LITEPCIE_IOCTL_DMA (loopback control)
+   - LITEPCIE_IOCTL_DMA_WRITER / LITEPCIE_IOCTL_DMA_READER (DMA control)
+   - LITEPCIE_IOCTL_LOCK (resource locking)
+   - LITEPCIE_IOCTL_MMAP_DMA_INFO (buffer layout information)
+
+3. liteuart.c (550 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/liteuart.c
+   Purpose: Serial UART driver (platform device)
+   Key Components:
+   - struct liteuart_port (UART port with timer-based polling)
+   - Polling-based RX with workqueue offload (>256 bytes)
+   - TX with status polling
+   - Console support (early and regular)
+   - Platform device probe/remove
+
+4. liteuart.h (7 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/liteuart.h
+   Purpose: UART subsystem interface
+   Key Exports:
+   - liteuart_init() - Initialize UART driver
+   - liteuart_exit() - Cleanup UART driver
+
+5. litesata.c (583 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/litesata.c
+   Purpose: SATA block device driver (MSI + polling with bounce buffering)
+   Key Components:
+   - struct litesata_dev (block device with MSI completion)
+   - Identify phase (disk detection)
+   - DMA transfer with MSI completion and fallback polling
+   - Bounce buffer management (GFP_DMA32 enforcement)
+   - Block device submit_bio handler
+   - Module parameters (force_polling, msi_timeout_ms, bounce control)
+
+6. litesata.h (10 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/litesata.h
+   Purpose: SATA subsystem interface
+   Key Exports:
+   - litesata_init() - Initialize SATA driver
+   - litesata_exit() - Cleanup SATA driver
+   - litesata_msi_signal_reader() - Reader DMA completion hook
+   - litesata_msi_signal_writer() - Writer DMA completion hook
+
+7. mem.h (16 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/mem.h
+   Purpose: Auto-generated memory layout
+   Key Constants:
+   - CSR_BASE (0x00000000L) - CSR register base
+   - CSR_SIZE (0x00010000) - CSR region size (64KB)
+   - MEM_REGIONS - ASCII description of memory layout
+
+8. csr.h (704 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/csr.h
+   Purpose: Auto-generated CSR register definitions
+   Key Sections:
+   - CTRL, ICAP, XADC, DNA, FLASH, LEDS (0x0000-0x3800)
+   - IDENTIFIER_MEM, PCIE_PHY, PCIE_MSI, PCIE_DMA0-3 (0x4000-0x6000)
+   - CAPABILITY, ETH_PHY, TIME_GEN, SATA_PHY (0x6800-0x9000)
+   - SI5351, GPIO, PTM_REQUESTER, CLK_MEASUREMENT (0xa000-0xf000)
+
+9. config.h (64 lines)
+   Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/config.h
+   Purpose: Hardware configuration constants
+   Key Parameters:
+   - PCIe Vendor/Device IDs (Xilinx Kintex-7)
+   - DMA configuration (256 buffers, 8KB each = 2MB per direction)
+   - DMA offsets for reader/writer engines
+   - IRQ disable/last flags
+
+10. litex.h (84 lines)
+    Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/litex.h
+    Purpose: Endian-safe CSR access helpers
+    Key Functions:
+    - litex_write8/16/32/64() - Write to CSR registers
+    - litex_read8/16/32/64() - Read from CSR registers
+    - Automatic CPU-LE to LE conversion
+
+11. soc.h (31 lines)
+    Path: /home/user/litex_m2sdr/litex_m2sdr/software/kernel/soc.h
+    Purpose: Auto-generated SoC configuration
+    Key Constants:
+    - CONFIG_PLATFORM_NAME = "litex_m2sdr_platform"
+    - CONFIG_CLOCK_FREQUENCY = 125000000 (125 MHz)
+    - DMA_CHANNELS = 1
+    - DMA_ADDR_WIDTH = 64
+    - Interrupt vector assignments
+
+================================================================================
+KEY ARCHITECTURAL COMPONENTS
+================================================================================
+
+MODULE INIT FLOW:
+  litepcie_module_init()
+  ├─ liteuart_init()          - Initialize UART
+  ├─ litesata_init()          - Initialize SATA
+  ├─ class_create("m2sdr")    - Create device class
+  ├─ alloc_chrdev_region()    - Allocate major/minor numbers
+  └─ pci_register_driver()    - Register PCI driver
+
+DEVICE PROBE FLOW:
+  litepcie_pci_probe()
+  ├─ Enable PCIe device
+  ├─ Map BAR0 to kernel VA
+  ├─ Allocate MSI/MSI-X vectors
+  ├─ Register IRQ handlers
+  ├─ Create /dev/m2sdrX character devices
+  ├─ Allocate DMA buffers (2MB reader + 2MB writer)
+  ├─ Register UART platform device
+  ├─ Register SATA platform device (if detected)
+  └─ Register PTP clock (if available)
+
+DMA BUFFER LAYOUT (per channel):
+  Reader buffers (TX to host):   256 × 8KB = 2MB
+  Writer buffers (RX from host): 256 × 8KB = 2MB
+  Total per channel: 4MB
+  
+  mmap layout:
+  Offset 0:    Reader buffers (2MB)
+  Offset 2MB:  Writer buffers (2MB)
+
+INTERRUPT HANDLING:
+  MSI Vector → litepcie_interrupt()
+  ├─ Check DMA reader interrupt → wake_up_interruptible(&wait_wr)
+  ├─ Check DMA writer interrupt → wake_up_interruptible(&wait_rd)
+  ├─ Check SATA reader interrupt → litesata_msi_signal_reader()
+  └─ Check SATA writer interrupt → litesata_msi_signal_writer()
+
+SATA DMA COMPLETION:
+  MSI Path (default):
+  - Start DMA → reinit_completion(&dma_done)
+  - Wait for completion with timeout (1ms default)
+  - If timeout, fall back to polling
+  
+  Polling Path:
+  - Poll DONE bit with cond_resched()
+  - Always check error bit
+
+================================================================================
+USER SPACE INTERFACE
+================================================================================
+
+Device Nodes:
+  /dev/m2sdrX      (Character device for DMA channel)
+  /dev/ttyLXUX     (UART serial console)
+  /dev/litesataN   (Block device for SATA)
+  /dev/ptpX        (PTP clock device, if enabled)
+
+IOCTL Operations:
+  LITEPCIE_IOCTL_REG              - Read/write CSR registers
+  LITEPCIE_IOCTL_DMA              - DMA loopback control
+  LITEPCIE_IOCTL_DMA_WRITER       - Control writer DMA
+  LITEPCIE_IOCTL_DMA_READER       - Control reader DMA
+  LITEPCIE_IOCTL_MMAP_DMA_INFO    - Get buffer layout
+  LITEPCIE_IOCTL_MMAP_DMA_WRITER_UPDATE  - Update SW counter
+  LITEPCIE_IOCTL_MMAP_DMA_READER_UPDATE  - Update SW counter
+  LITEPCIE_IOCTL_LOCK             - Lock/unlock DMA resources
+
+File Operations:
+  read()           - Read from writer buffers (host→device)
+  write()          - Write to reader buffers (device→host)
+  mmap()           - Map DMA buffers to user space
+  poll()           - Poll for buffer availability
+  ioctl()          - Control and configuration
+  open/close()     - Device open/release
+
+Module Parameters (SATA):
+  litesata_force_polling        - Force polling instead of MSI
+  litesata_msi_timeout_ms       - MSI timeout before fallback (default: 1ms)
+  litesata_irq_arm_delay_us     - Delay after DMA start
+  litesata_early_poll_us        - Early poll window
+  litesata_strict_32bit         - Require 32-bit DMA (default: true)
+  litesata_force_bounce         - Force GFP_DMA32 bounce (default: false)
+  litesata_no_bounce            - Never bounce (default: false)
+
+================================================================================
+CONFIGURATION PARAMETERS
+================================================================================
+
+From config.h (DMA Configuration):
+  DMA_CHANNEL_COUNT       1           Single DMA channel
+  DMA_BUFFER_PER_IRQ      8           MSI every 8 buffers
+  DMA_BUFFER_COUNT        256         Buffers per direction
+  DMA_BUFFER_SIZE         8192        8KB per buffer
+  DMA_BUFFER_TOTAL_SIZE   2097152     2MB per direction
+
+From soc.h (SoC Configuration):
+  CONFIG_CLOCK_FREQUENCY  125000000   125 MHz system clock
+  DMA_CHANNELS            1           One DMA channel configured
+  DMA_ADDR_WIDTH          64          64-bit DMA addressing
+  PCIE_DMA0_READER_INTERRUPT   0
+  PCIE_DMA0_WRITER_INTERRUPT   1
+  SATA_MEM2SECTOR_INTERRUPT    2
+  SATA_SECTOR2MEM_INTERRUPT    3
+
+================================================================================
+ANALYSIS DOCUMENT
+================================================================================
+
+Full comprehensive analysis available in:
+  /home/user/litex_m2sdr/KERNEL_DRIVER_ANALYSIS.md (864 lines)
+
+This document includes:
+1. Complete device structure hierarchies
+2. Module initialization and probe flows
+3. DMA buffer management and allocation
+4. Interrupt handling and MSI dispatch
+5. UART polling implementation
+6. SATA DMA completion mechanisms
+7. CSR register access patterns
+8. PTP/PTM clock integration
+9. IOCTL interface specifications
+10. Memory mapping architecture
+
+================================================================================

@@ -1,0 +1,163 @@
+================================================================================
+                   LITEX M2 SDR - DOCUMENTATION FILE REFERENCE
+                              Absolute Paths Index
+================================================================================
+
+PRIMARY DOCUMENTATION:
+────────────────────────────────────────────────────────────────────────────────
+
+Main Project Documentation:
+  /home/user/litex_m2sdr/README.md
+  /home/user/litex_m2sdr/README_DOCUMENTATION.md
+  /home/user/litex_m2sdr/CHANGELOG.md
+
+Analysis Documents (Generated):
+  /home/user/litex_m2sdr/DOCUMENTATION_ANALYSIS.md          (551 lines)
+  /home/user/litex_m2sdr/DOCUMENTATION_STRUCTURE.txt        (THIS INDEX)
+  /home/user/litex_m2sdr/DOCUMENTATION_REFERENCE.txt        (File paths)
+
+Software Library Documentation:
+  /home/user/litex_m2sdr/M2SDR_LIBRARY_ANALYSIS.md           (525 lines)
+  /home/user/litex_m2sdr/M2SDR_LIBRARY_SUMMARY.txt           (367 lines)
+  /home/user/litex_m2sdr/M2SDR_QUICK_REFERENCE.md            (431 lines)
+  /home/user/litex_m2sdr/HEADER_CAPABILITY_ANALYSIS.md
+
+Component-Specific Analysis:
+  /home/user/litex_m2sdr/AD9361_COMPREHENSIVE_ANALYSIS.md    (150+ lines)
+  /home/user/litex_m2sdr/SI5351_ANALYSIS.md                  (100+ lines)
+  /home/user/litex_m2sdr/SI5351_TECHNICAL_REFERENCE.md       (80+ lines)
+
+================================================================================
+
+PLATFORM-SPECIFIC SETUP GUIDES:
+────────────────────────────────────────────────────────────────────────────────
+
+Raspberry Pi 5:
+  /home/user/litex_m2sdr/doc/hosts/raspberry-pi-5.md         (151 lines)
+  
+OrangePi 5 Max:
+  /home/user/litex_m2sdr/doc/hosts/orangepi-5-max.md         (106 lines)
+
+================================================================================
+
+MANUFACTURER DATASHEETS & TECHNICAL DOCUMENTS:
+────────────────────────────────────────────────────────────────────────────────
+
+AD9361 RF Transceiver Documentation (5 PDFs, ~3.3 MB):
+  /home/user/litex_m2sdr/doc/ad9361/ad9361_datasheet.pdf
+  /home/user/litex_m2sdr/doc/ad9361/ad9361_user_guide.pdf
+  /home/user/litex_m2sdr/doc/ad9361/ad9361_register_map.pdf
+  /home/user/litex_m2sdr/doc/ad9361/ad9361_bist_faq.pdf
+  /home/user/litex_m2sdr/doc/ad9361/ad9361_an_1441.pdf
+
+SI5351 Clock Generator Documentation (2 PDFs, ~3.2 MB):
+  /home/user/litex_m2sdr/doc/si5351/si5351_datasheet.pdf
+  /home/user/litex_m2sdr/doc/si5351/si5351_an_1234.pdf
+
+Hardware Schematic:
+  /home/user/litex_m2sdr/doc/litex_acorn_baseboard_mini_schematic.pdf
+
+================================================================================
+
+DOCUMENTATION USAGE GUIDE:
+────────────────────────────────────────────────────────────────────────────────
+
+FOR QUICK START (5 minutes to working system):
+  1. Read: /home/user/litex_m2sdr/README.md (TL;DR section)
+  2. Follow: Getting Started section (step-by-step)
+  3. Choose platform guide:
+     - Raspberry Pi 5: /home/user/litex_m2sdr/doc/hosts/raspberry-pi-5.md
+     - OrangePi 5 Max: /home/user/litex_m2sdr/doc/hosts/orangepi-5-max.md
+     - Generic Linux: Use main README.md guide
+
+FOR SOFTWARE DEVELOPMENT:
+  1. Overview: /home/user/litex_m2sdr/M2SDR_LIBRARY_SUMMARY.txt
+  2. API Reference: /home/user/litex_m2sdr/M2SDR_QUICK_REFERENCE.md
+  3. Implementation: /home/user/litex_m2sdr/M2SDR_LIBRARY_ANALYSIS.md
+  4. Configuration: /home/user/litex_m2sdr/AD9361_COMPREHENSIVE_ANALYSIS.md
+  5. Clocking: /home/user/litex_m2sdr/SI5351_ANALYSIS.md
+
+FOR HARDWARE INTEGRATION & FPGA DEVELOPMENT:
+  1. RF Architecture: /home/user/litex_m2sdr/AD9361_COMPREHENSIVE_ANALYSIS.md
+  2. Clock Architecture: /home/user/litex_m2sdr/SI5351_ANALYSIS.md
+  3. Technical Details: /home/user/litex_m2sdr/SI5351_TECHNICAL_REFERENCE.md
+  4. Datasheets: /home/user/litex_m2sdr/doc/ad9361/ and /home/user/litex_m2sdr/doc/si5351/
+  5. Schematic: /home/user/litex_m2sdr/doc/litex_acorn_baseboard_mini_schematic.pdf
+
+FOR TROUBLESHOOTING:
+  1. Common Issues: /home/user/litex_m2sdr/README.md (Tips & Warnings)
+  2. Recent Fixes: /home/user/litex_m2sdr/CHANGELOG.md
+  3. Platform-Specific: Platform guide for your system
+
+FOR SYSTEM ARCHITECTURE OVERVIEW:
+  1. Start: /home/user/litex_m2sdr/README.md (Intro section)
+  2. Capabilities: /home/user/litex_m2sdr/README.md (Capabilities Matrix)
+  3. Design: /home/user/litex_m2sdr/README.md (PCIe/Ethernet SoC Design)
+
+FOR PERFORMANCE SPECIFICATIONS:
+  1. All Specs: /home/user/litex_m2sdr/DOCUMENTATION_ANALYSIS.md (Section 4)
+  2. Component Specs: Manufacturer datasheets in /home/user/litex_m2sdr/doc/
+  3. RF Performance: /home/user/litex_m2sdr/doc/ad9361/ad9361_datasheet.pdf
+  4. Timing: /home/user/litex_m2sdr/doc/si5351/si5351_datasheet.pdf
+
+================================================================================
+
+DOCUMENTATION INVENTORY SUMMARY:
+────────────────────────────────────────────────────────────────────────────────
+
+Total Documentation:
+  - Text files: 13 markdown/txt files (~3,500+ lines)
+  - PDF files: 8 datasheets (7.7 MB)
+  - Hardware variants documented: 2
+  - Supported platforms: 2 (ARM64: RPi 5, OrangePi 5 Max + generic Linux x86)
+  - Public API functions documented: 15
+  - Code examples: Multiple (in Quick Reference & Analysis)
+  - Configuration options: 30+
+
+File Statistics:
+  Text Content: ~3,500+ lines across 13 files
+  PDF Content: 7.7 MB (10 PDF files)
+  Library Code: 1,940 lines of documented C
+  Supported Sample Rates: 0.5 Msps - 122.88 Msps
+  Clock Configurations: 4 variants
+  FIR Filter Variants: 7 options
+
+Coverage Areas:
+  EXCELLENT:  Project overview, Quick-start, Setup guides, API reference,
+              Component datasheets, IOMMU configuration, Driver installation
+  GOOD:       Performance metrics, Troubleshooting, Architecture overview,
+              Development roadmap, Known limitations
+  FAIR:       Power consumption, Latency/jitter specs, Thermal management
+
+================================================================================
+
+RELATED EXTERNAL RESOURCES:
+────────────────────────────────────────────────────────────────────────────────
+
+Framework & Related Projects:
+  LiteX Framework: https://github.com/enjoy-digital/litex
+  Project Repository: https://github.com/enjoy-digital/litex_m2sdr
+  LitePCIe: https://github.com/enjoy-digital/litepcie
+  LiteEth: https://github.com/enjoy-digital/liteeth
+  LiteSATA: https://github.com/enjoy-digital/litesata
+
+Hardware Availability:
+  Enjoy-Digital Shop: https://enjoy-digital-shop.myshopify.com
+  Contact: florent@enjoy-digital.fr
+
+Community Resources:
+  Enjoy-Digital Website: http://enjoy-digital.fr/
+  LiteX Wiki: https://github.com/enjoy-digital/litex/wiki
+
+================================================================================
+
+NOTES:
+────────────────────────────────────────────────────────────────────────────────
+
+1. All paths are absolute and can be used directly from any working directory
+2. Documentation is continuously updated; check CHANGELOG.md for latest changes
+3. WIP (Work In Progress) items marked in README.md - Ethernet TX, SATA support
+4. This reference index was generated on 2025-11-17
+5. For latest updates and new features, always check CHANGELOG.md first
+
+================================================================================
